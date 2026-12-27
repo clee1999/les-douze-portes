@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Les Douze Portes</title>
+<meta name="claude:search" content="Jeu d'exploration 3D en français, jouable au navigateur. On crée son personnage du XXIe siècle, puis on traverse des portails pour visiter à pied douze époques de l'histoire de France, de Lascaux à 1969. On parle aux habitants et on observe les monuments. Personnages et décors en fil de laine, comme une maquette tricotée. Jeu éducatif, voyage dans le temps, musée virtuel.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="polices/polices.css">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+</head>
+<body data-era="present" data-mode="load">
+<canvas id="scene" aria-label="Vue 3D du jeu"></canvas>
+
+<div id="load"><h1>Les Douze Portes</h1><p id="loadmsg">Ouverture du passage…</p></div>
+
+<main id="create" hidden>
+  <header><h1>Les Douze Portes</h1><p>Franchis les portails, découvre des mondes</p></header>
+  <form id="maker" autocomplete="off">
+    <h2 class="debut">Pour commencer, choisis ton personnage</h2>
+    <div id="sexe" role="group" aria-label="Sexe du personnage"><button type="button" data-s="f">Féminin</button><button type="button" data-s="m">Masculin</button></div>
+    <div class="row name"><label for="pname">Ton prénom</label><input id="pname" maxlength="16" placeholder="Camille" enterkeyhint="done"></div>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div id="opts"></div>
+    <div class="row go"><button type="button" id="rand" class="ghost">Au hasard</button><button type="submit" id="go">Franchir le portail</button></div>
+    <button type="button" id="resume" class="ghost wide" hidden></button>
+  </form>
+</main>
+
+<section id="mondes" hidden>
+  <h1>Choisis ton monde</h1>
+  <div id="cartes"></div>
+  <div id="fiche" hidden><h2 id="fnom"></h2><p id="ftexte"></p><p id="favis"></p>
+    <button type="button" id="fgo"></button><div id="frecettes" class="carnet" hidden></div>
+    <div class="duo"><button type="button" id="fretour" class="ghost">Voir l'étagère</button><button type="button" id="fzero" class="ghost"></button></div></div>
+  <button type="button" id="fperso">Changer de personnage</button>
+</section>
+
+<div id="hud" hidden>
+  <div id="where"><strong id="wname"></strong><span id="wdate"></span></div>
+  <div id="count" aria-live="polite"></div>
+  <div id="btns"><button id="snd" aria-label="Couper le son" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.6 6a8.6 8.6 0 0 1 0 12"/><path class="x" d="m16 9 5 6m0-6-5 6"/></svg></button><button id="menu" aria-label="Pause et commandes"><svg viewBox="0 0 24 24"><path class="w" d="M5 7h14M5 12h14M5 17h14"/></svg></button></div>
+  <div id="tags"></div>
+  <button id="act" hidden><kbd>E</kbd><span></span></button>
+  <p id="hint"></p>
+  <div id="stick" hidden><i></i></div>
+  <button id="jump" aria-label="Sauter" hidden><svg viewBox="0 0 24 24"><path class="w" d="M12 19V6M6 11l6-6 6 6"/></svg></button>
+</div>
+
+<div id="banner" hidden><h2></h2><p class="d"></p><p class="l"></p><p class="s"></p></div>
+
+<section id="card" hidden aria-live="polite">
+  <div class="head"><h2 id="ctitle"></h2><p id="csub"></p></div>
+  <p id="ctext"></p>
+  <p id="cmot" role="status" hidden><b></b> <span></span></p>
+  <p id="ctoday" hidden><b>Aujourd'hui</b> <span></span></p>
+  <div id="cq"></div>
+</section>
+
+<section id="warp" hidden>
+  <div class="yr"><span id="yfrom"></span><b id="ynow"></b></div>
+  <h2>Pendant ce temps</h2><ul id="wfacts"></ul>
+  <button id="enter" disabled>Le passage s'ouvre…</button>
+</section>
+
+<section id="pause" hidden>
+  <div class="box"><h2>Pause</h2>
+    <dl id="keys"></dl>
+    <p>Les portails restent toujours ouverts : change de lieu quand tu veux. Rien n'est obligatoire.</p>
+    <p class="src" id="src"></p>
+    <div id="carnet" class="carnet" hidden></div>
+    <button id="back">Reprendre</button><button id="autre" class="ghost">Choisir un autre monde</button><button id="quit" class="ghost">Changer de personnage</button></div>
+</section>
+
+<section id="recette" hidden role="dialog" aria-labelledby="rnom"><div class="box">
+  <h2 id="rnom"></h2><p id="rpour"></p>
+  <h3>Il te faut</h3><ul id="ring"></ul>
+  <h3>Avec un adulte</h3><ol id="rpas"></ol>
+  <p id="rtoi"></p><p id="rnote" class="src"></p>
+  <button type="button" id="rfin">Ranger dans mon carnet</button></div></section>
+
+<section id="end" hidden><div class="box"><h2>Te voilà de retour</h2><p id="endtxt"></p><p id="endcount"></p><button id="again">Refaire le voyage</button><button id="stay" class="ghost">Retourner en 1969</button><button id="ailleurs" class="ghost">Choisir un autre monde</button></div></section>
+
+<script type="module" src="js/main.js"></script>
+<noscript>Ce jeu a besoin de JavaScript.</noscript>
+</body>
+</html>
