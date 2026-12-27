@@ -10,7 +10,7 @@ const doux = c => { const q = new T.Color(c), h = {}; q.getHSL(h, T.SRGBColorSpa
 
 export class MondeLaine extends World {
   constructor(id, q, look) {
-    super(id, q, { ...look, base: doux(look.base) }); this.pk = { ...pack('commun'), ...pack(id) }; this.muet = 0; this.sol = []; this.chemins = []; this.alea = rng(id.length * 31 + 7);
+    super(id, q, { ...look, base: doux(look.base) }); this.pk = { ...pack('commun'), ...(look.nage ? pack('bleu') : null), ...pack(id) }; this.muet = 0; this.sol = []; this.chemins = []; this.alea = rng(id.length * 31 + 7);
     const put = this.k.put.bind(this.k); this.k.put = (...a) => this.muet ? this.k : put(...a);
   }
   a(n) { return !!this.pk[n]; }
@@ -101,7 +101,7 @@ export class MondeLaine extends World {
     const F = L.fleurs || ['fleursA', 'fleursB', 'fleursC']; for (let g = 0, q = 0; g < 1600 && q < (lo ? 50 : 100) * (L.nf ?? 1); g++) { const a = r() * 6.283, d = 5 + Math.sqrt(r()) * 46, x = Math.sin(a) * d, z = Math.cos(a) * d; if (!(L.partout || this.herbe(x, z)) || !libre(x, z, .4) || this.chemin(x, z) < .5 || this.talk.some(p => Math.hypot(x - p.x, z - p.z) < 1.4)) continue; P(F[q % F.length], x, z, r() * 6, .9 + r() * .5); q++; }
     this.garnir();
     if (L.monts !== 0) for (let i = 0; i < 17; i++) { const a = i / 17 * 2 * PI + .2, R = 100 + (i % 3) * 13; super.pose('colline', Math.sin(a) * R, Math.cos(a) * R, i, [2.3 + (i % 3) * .5, (2.4 + (i % 4) * .7) * (L.monts || 1), 2.1], { tint: (L.collines || ['#6f9a56', '#5f8a58', '#86a860'])[i % 3], gy: 2 }); }
-    const N2 = []; if (this.a('nuage')) for (let i = 0; i < 13; i++) { const a = i / 13 * 2 * PI + .1, R = 92 + (i % 3) * 22, s = 4.4 + (i % 4) * 1.5, me = super.pose('nuage', Math.sin(a) * R, Math.cos(a) * R, a + PI, s, { solo: 1, gy: 40 + (i % 4) * 9 }); if (L.nuage) { me.geometry = this.nuageT ||= teinter(me.geometry, L.nuage); } me.receiveShadow = false; N2.push([me, me.position.y, i]); } this.ups.push((dt, t) => { for (const [me, y, i] of N2) me.position.y = y + Math.sin(t * .22 + i) * 1.1; });
+    const N2 = []; if (L.nuages !== 0 && this.a('nuage')) for (let i = 0; i < 13; i++) { const a = i / 13 * 2 * PI + .1, R = 92 + (i % 3) * 22, s = 4.4 + (i % 4) * 1.5, me = super.pose('nuage', Math.sin(a) * R, Math.cos(a) * R, a + PI, s, { solo: 1, gy: 40 + (i % 4) * 9 }); if (L.nuage) { me.geometry = this.nuageT ||= teinter(me.geometry, L.nuage); } me.receiveShadow = false; N2.push([me, me.position.y, i]); } this.ups.push((dt, t) => { for (const [me, y, i] of N2) me.position.y = y + Math.sin(t * .22 + i) * 1.1; });
   }
   // Petits décors de l'époque dans les espaces libres
   garnir() {

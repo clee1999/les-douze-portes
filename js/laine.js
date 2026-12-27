@@ -3,6 +3,8 @@
 import { T, clock, STYLE, LAYER } from './kit.js';
 
 export const SPANL = 140, YARN = { value: null }, LAMP = { value: null }, LAMPC = { value: new T.Color('#ffa24a') }, RIM = { value: new T.Color('#ffe2cc') }, GLOW = { value: 1.5 };
+// Sous la mer : la lanterne portée (position, force), l'onde qui réveille les lumières (centre, rayon) et l'éclat des lumières froides, chaudes, frôlées
+export const LANT = { value: new T.Vector4() }, LANTC = { value: new T.Color('#ffd7a0') }, ONDE = { value: new T.Vector4() }, ECLAT = { value: new T.Vector3(1, 1, 0) };
 const NAMES = ['jersey', 'crochet', 'cordes', 'bouclette', 'feutre'], N = 512;
 const img = src => new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ko(new Error(src)); i.src = src; });
 export const url = f => new URL('../laine/' + f, import.meta.url).href;
@@ -37,17 +39,21 @@ varying vec2 yUv; varying vec2 yMat; varying vec3 vWP; varying vec3 vWN; uniform
 attribute vec2 aUv; attribute vec2 aMat;
 #endif`;
 const FS_HEAD = `#include <common>
-precision highp sampler2DArray; varying vec2 yUv; varying vec2 yMat; varying vec3 vWP; varying vec3 vWN; uniform float uT, uGlow; uniform sampler2DArray uYarn; uniform sampler2D uLamp; uniform vec3 uLampC, uRim; vec3 yTex; float yLay; vec2 yP;`;
-export function woolMat({ map = null, wind = 0, side = T.FrontSide, ground = false } = {}) {
+precision highp sampler2DArray; varying vec2 yUv; varying vec2 yMat; varying vec3 vWP; varying vec3 vWN; uniform float uT, uGlow; uniform sampler2DArray uYarn; uniform sampler2D uLamp; uniform vec3 uLampC, uRim, uLantC, uEclat; uniform vec4 uLant, uOnde; vec3 yTex; float yLay; vec2 yP;`;
+export function woolMat({ map = null, wind = 0, haut = 1.2, side = T.FrontSide, ground = false, houle = null } = {}) {
   const m = new T.MeshLambertMaterial({ vertexColors: !ground, map, side });
   m.onBeforeCompile = sh => {
-    Object.assign(sh.uniforms, { uYarn: YARN, uLamp: LAMP, uLampC: LAMPC, uRim: RIM, uGlow: GLOW, uT: clock });
+    Object.assign(sh.uniforms, { uYarn: YARN, uLamp: LAMP, uLampC: LAMPC, uRim: RIM, uGlow: GLOW, uT: clock, uLant: LANT, uLantC: LANTC, uOnde: ONDE, uEclat: ECLAT });
     sh.vertexShader = (ground ? '#define YARN_GROUND\n' : '') + sh.vertexShader.replace('#include <common>', VS_HEAD).replace('#include <begin_vertex>', `#include <begin_vertex>
       ${wind ? `{ vec4 q=vec4(transformed,1.);
       #ifdef USE_INSTANCING
       q=instanceMatrix*q;
       #endif
-      float k=${wind.toFixed(3)}*clamp(transformed.y,0.,1.2); transformed.x+=sin(uT*1.6+q.x*.5+q.z*.4)*k; transformed.z+=cos(uT*1.2+q.z*.6)*k*.6; }` : ''}`)
+      float k=${wind.toFixed(3)}*clamp(transformed.y,0.,${haut.toFixed(2)}); ${haut > 2 ? 'transformed.x+=sin(uT*.62+q.x*.35+q.z*.3-transformed.y*.26)*k; transformed.z+=cos(uT*.47+q.z*.4-transformed.y*.22)*k*.7;' : 'transformed.x+=sin(uT*1.6+q.x*.5+q.z*.4)*k; transformed.z+=cos(uT*1.2+q.z*.6)*k*.6;'} }` : ''}${houle ? `{ vec4 q=vec4(0.,0.,0.,1.);
+      #ifdef USE_INSTANCING
+      q=instanceMatrix*q;
+      #endif
+      float y=min(transformed.y,0.), k=${houle[0].toFixed(3)}*-y, f=q.x*.6+q.z*.5; transformed.x+=sin(uT*1.1+y*${houle[1].toFixed(2)}+f)*k; transformed.z+=cos(uT*.8+y*${(houle[1] * .8).toFixed(2)}+f)*k*.8; }` : ''}`)
       .replace('#include <project_vertex>', `#include <project_vertex>
       { vec4 w=vec4(transformed,1.); vec3 nn=objectNormal;
       #ifdef USE_INSTANCING
@@ -73,15 +79,16 @@ export function woolMat({ map = null, wind = 0, side = T.FrontSide, ground = fal
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
       vec3 yV=normalize(vViewPosition); vec4 la=texture2D(uLamp,vWP.xz/${SPANL.toFixed(1)}+.5);
       if(la.r>.003){ float hy=la.g-vWP.y; vec3 ld=(viewMatrix*vec4(normalize(vec3(la.b,hy,la.a)+vec3(.001)),0.)).xyz; float f=la.r*exp(-hy*hy*.09); reflectedLight.directDiffuse+=diffuseColor.rgb*uLampC*f*(.3+.85*saturate(dot(normal,ld))); }
+      if(uLant.w>.001){ vec3 lv=uLant.xyz-vWP; float r2=dot(lv,lv), f=uLant.w*1.75/(1.+r2*.075)*smoothstep(20.,6.,sqrt(r2)); reflectedLight.directDiffuse+=diffuseColor.rgb*uLantC*f*(.22+.95*saturate((dot(normal,(viewMatrix*vec4(normalize(lv),0.)).xyz)+.15)/1.15)); }
       { float fr=pow(1.-saturate(dot(yN,yV)),2.6); reflectedLight.indirectDiffuse+=(diffuseColor.rgb*.75+.035)*fr*uRim*(.55+.45*yTex.b)*${ground ? '.12' : '.8'}; }`)
-      .replace('#include <opaque_fragment>', `if(yLay>4.5&&yLay<5.5) outgoingLight=vColorY*uGlow*(.62+.5*yTex.b);
+      .replace('#include <opaque_fragment>', `if(yLay>4.5&&yLay<5.5){ vec3 yc=vColorY; float e=uEclat.y; if(yc.b>=min(yc.r,yc.g)*.999){ float d=distance(vWP,uOnde.xyz), on=uOnde.w>0.?smoothstep(uOnde.w,uOnde.w-6.,d):0.; e=mix(uEclat.x,1.,on)+(uOnde.w>0.?1.3*exp(-pow((d-uOnde.w+3.)/2.6,2.)):0.)+uEclat.z*.9*exp(-.2*dot(uLant.xyz-vWP,uLant.xyz-vWP)); } outgoingLight=yc*uGlow*(.62+.5*yTex.b)*e; }
       if(yLay>5.5&&yLay<6.5){ vec3 r=reflect(-yV,yN); outgoingLight+=vec3(1.,.97,.92)*(smoothstep(.93,.965,dot(r,normalize(vec3(-.35,.75,.62))))*.95+smoothstep(.975,.99,dot(r,normalize(vec3(.45,-.2,.87))))*.35); }
       #include <opaque_fragment>`);
     fs = fs.replace('vColorY', ground ? 'vec3(1.)' : 'vColor'); sh.fragmentShader = fs;
   };
-  m.customProgramCacheKey = () => `laine|${!!map}|${wind}|${ground}`; m.userData.keep = !map; return m;
+  m.customProgramCacheKey = () => `laine|${!!map}|${wind}|${haut}|${ground}|${houle}`; m.userData.keep = !map; return m;
 }
-const shared = {}; export const wool = (k = 'std') => shared[k] ||= k === 'dbl' ? woolMat({ side: T.DoubleSide }) : k === 'vent' ? woolMat({ wind: .16 }) : woolMat();
+const shared = {}; export const wool = (k = 'std') => shared[k] ||= k === 'dbl' ? woolMat({ side: T.DoubleSide }) : k === 'vent' ? woolMat({ wind: .16 }) : k === 'haute' ? woolMat({ wind: .075, haut: 16, side: T.DoubleSide }) : k === 'houle' ? woolMat({ houle: [.06, .55] }) : k === 'houleD' ? woolMat({ houle: [.05, .6], side: T.DoubleSide }) : k === 'houleP' ? woolMat({ houle: [.12, 3.2], side: T.DoubleSide }) : woolMat();
 export const shadowOnly = new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false }); shadowOnly.userData.keep = true;
 STYLE.mat = wool;
 

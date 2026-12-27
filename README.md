@@ -6,6 +6,7 @@ On crée son personnage, puis on franchit des portails pour découvrir des monde
 
 - **L'histoire de France** : douze époques, de la Préhistoire à 1969.
 - **La Grande Tablée** : douze régions, douze plats, et un grand banquet pour finir.
+- **Le Grand Bleu** : douze profondeurs, de la plage à la fosse des Mariannes, et une nuit au phare pour finir.
 
 Les habitants rencontrés sont imaginés. Pour les recettes, un adulte s'occupe du couteau et du four.
 

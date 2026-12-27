@@ -188,7 +188,7 @@ export function makeHuman(opt) {
     if (o.sword) k.beam([.2, .04, -.05], [.27, -.5, -.3], .014, '#8d8f96');
   });
   root.scale.set(o.height, o.height, o.height);
-  const J = { hips, torso, head, arms, legs }; let ph = Math.random() * 6, blend = 0, blink = 1 + Math.random() * 3;
+  const J = { hips, torso, head, arms, legs }; let ph = Math.random() * 6, blend = 0, nage = 0, blink = 1 + Math.random() * 3;
   return {
     group: root, J, opt: o,
     // speed en m/s ; mode : null | 'talk' | 'work' | 'wave' | 'air'
@@ -204,6 +204,7 @@ export function makeHuman(opt) {
       if (mode === 'wave') { arms[1][0].rotation.set(-.2, 0, 2.25); arms[1][1].rotation.set(0, 0, Math.sin(t * 8) * .4); }
       if (mode === 'hold') { arms[1][0].rotation.x = -.35; arms[1][1].rotation.x = -.95; }
       if (mode === 'air') { legs[0][0].rotation.x = -.7; legs[0][1].rotation.x = 1; legs[1][0].rotation.x = .25; legs[1][1].rotation.x = .5; arms[0][0].rotation.z = -1.35; arms[1][0].rotation.z = 1.35; }
+      if (mode === 'nage' || nage > .01) { nage += ((mode === 'nage' ? 1 : 0) - nage) * Math.min(1, dt * 5); const n = nage, b = t * 3.4, av = Math.min(1, speed / 3), m = (v, w) => v + (w - v) * n; hips.rotation.x = n * (.22 + .72 * av); hips.position.y += n * .1 * av; head.rotation.x -= n * .55 * av; legs.forEach(([L, S], i) => { const q = Math.sin(b * 1.7 + i * Math.PI); L.rotation.x = m(L.rotation.x, .12 + q * .42); S.rotation.x = m(S.rotation.x, .3 + .3 * Math.sin(b * 1.7 + i * Math.PI - 1)); }); arms.forEach(([A, F], i) => { const q = .5 + .5 * Math.sin(b); A.rotation.x = m(A.rotation.x, -1.5 + q * 1.1); A.rotation.z = m(A.rotation.z, (i ? 1 : -1) * (.25 + q * 1.05)); F.rotation.x = m(F.rotation.x, -.25 - q * .5); }); } else if (nage) { nage = 0; hips.rotation.x = 0; }
     },
     dispose() { root.traverse(m => m.geometry && m.geometry.dispose()); },
   };
