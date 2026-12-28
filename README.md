@@ -8,6 +8,8 @@ On crée son personnage, puis on franchit des portails pour découvrir des monde
 - **La Grande Tablée** : douze régions, douze plats, et un grand banquet pour finir.
 - **Le Grand Bleu** : douze profondeurs, de la plage à la fosse des Mariannes, et une nuit au phare pour finir.
 
+Un portail s'ouvre quand on a rencontré tous les habitants et observé tous les lieux. Chaque porte terminée donne une pièce de puzzle : il y en a douze par monde.
+
 Les habitants rencontrés sont imaginés. Pour les recettes, un adulte s'occupe du couteau et du four.
 
 ## Vie privée

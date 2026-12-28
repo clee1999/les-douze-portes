@@ -356,7 +356,7 @@ function phare(w) {
   });
   // Maé et les amis humains, sur la galerie
   w.npc(0, -3.6, 4.6, 1.5, GENS.mae, 'talk', 0); [['soizic', 5.4, 5.2, -2.3], ['naomi', 7.9, 1, -1.6], ['karim', 6.6, -4.4, -.95], ['inaya', -6.8, -3.4, 1.1], ['anouk', -7.8, 1.4, 1.65]].forEach(([k, x, z, ry], i) => w.npc(i + 1, x, z, ry, GENS[k], null, 0));
-  w.sight(0, 8.2, -1.8, [10.4, 1.6, -.6], [19, -11, .4], 3.4); w.sight(1, -4.4, -7.4, [-3.4, 2.1, -5.6], [-24, -1.5, -40], 3.6);
+  w.sight(0, 8.2, -1.8, [11.4, 1.7, -.5], [19, -11, .4], 3.4); w.sights.at(-1).loin = 0; w.sight(1, -4.4, -7.4, [-3.4, 2.1, -5.6], [-24, -1.5, -40], 3.6);
 }
 
 export const LIEUX_BLEU2 = { plage, posidonie, recif, algues, epave, banquise, large, calmargeant, sources, abysses, fosse, phare };

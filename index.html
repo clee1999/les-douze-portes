@@ -31,7 +31,7 @@
   <h1>Choisis ton monde</h1>
   <div id="cartes"></div>
   <div id="fiche" hidden><h2 id="fnom"></h2><p id="ftexte"></p><p id="favis"></p>
-    <button type="button" id="fgo"></button><div id="frecettes" class="carnet" hidden></div>
+    <button type="button" id="fgo"></button><button type="button" id="fpuzzle" class="ghost"></button><div id="frecettes" class="carnet" hidden></div>
     <div class="duo"><button type="button" id="fretour" class="ghost">Voir l'étagère</button><button type="button" id="fzero" class="ghost"></button></div></div>
   <button type="button" id="fperso">Changer de personnage</button>
 </section>
@@ -51,10 +51,12 @@
 <div id="banner" hidden><h2></h2><p class="d"></p><p class="l"></p><p class="s"></p></div>
 
 <section id="card" hidden aria-live="polite">
+  <button id="cx" type="button" aria-label="Fermer">✕</button>
   <div class="head"><h2 id="ctitle"></h2><p id="csub"></p></div>
   <p id="ctext"></p>
   <p id="cmot" role="status" hidden><b></b> <span></span></p>
   <p id="ctoday" hidden><b>Aujourd'hui</b> <span></span></p>
+  <div id="lu" aria-hidden="true"><i></i></div>
   <div id="cq"></div>
 </section>
 
@@ -67,7 +69,8 @@
 <section id="pause" hidden>
   <div class="box"><h2>Pause</h2>
     <dl id="keys"></dl>
-    <p>Les portails restent toujours ouverts : change de lieu quand tu veux. Rien n'est obligatoire.</p>
+    <p>Vois tous les habitants et tous les lieux : tu gagnes une pièce de puzzle, et le portail s'ouvre. Il restera ouvert ensuite.</p>
+    <button type="button" id="ppuzzle" class="ghost"></button>
     <p class="src" id="src"></p>
     <p class="src" id="vie"><span id="vietxt" role="status"></span> <button type="button" id="vienon"></button></p>
     <div id="carnet" class="carnet" hidden></div>
@@ -80,6 +83,10 @@
   <h3>Avec un adulte</h3><ol id="rpas"></ol>
   <p id="rtoi"></p><p id="rnote" class="src"></p>
   <button type="button" id="rfin">Ranger dans mon carnet</button></div></section>
+
+<section id="puzzle" hidden role="dialog" aria-labelledby="pztitre"><div class="box">
+  <h2 id="pztitre"></h2><p id="pztxt" role="status"></p><div id="pzjeu"></div>
+  <div class="duo"><button type="button" id="pzaide" class="ghost">La poser pour moi</button><a id="pzimg" class="bouton" download hidden>Garder l'image</a><button type="button" id="pzfin"></button></div></div></section>
 
 <section id="end" hidden><div class="box"><h2>Te voilà de retour</h2><p id="endtxt"></p><p id="endcount"></p><button id="again">Refaire le voyage</button><button id="stay" class="ghost">Retourner en 1969</button><button id="ailleurs" class="ghost">Choisir un autre monde</button></div></section>
 
